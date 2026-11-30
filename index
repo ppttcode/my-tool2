@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณบำนาญชราภาพ (ประมาณการ) · ผู้ประกันตน ม.33</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+  :root { --navy:#0B2A5B; --navy2:#1D4E9E; --yel:#F5C518; --bg:#F2F5FA; --line:#D6DCE7; --mute:#5B6478; --red:#C0392B; --green:#1E7B4F; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; font-family:'Sarabun','Loma','Leelawadee UI','Noto Sans Thai',sans-serif; color:#1A2238; background:#fff; font-size:20px; line-height:1.55; }
+  header { background:var(--navy); color:#fff; padding:22px 20px 18px; border-top:8px solid var(--yel); }
+  header h1 { margin:0; font-size:28px; line-height:1.3; }
+  header p { margin:6px 0 0; color:#DCE6F7; font-size:18px; }
+  main { max-width:640px; margin:0 auto; padding:18px 16px 40px; }
+  .q { background:var(--bg); border-radius:16px; padding:16px 18px; margin-bottom:14px; }
+  .q label.t { display:block; font-weight:700; color:var(--navy); font-size:22px; margin-bottom:8px; }
+  .q .hint { font-size:16px; color:var(--mute); margin-top:6px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=number], select { font:inherit; font-size:24px; padding:10px 12px; border:2px solid var(--line); border-radius:12px; width:120px; background:#fff; }
+  select { width:auto; min-width:150px; }
+  input:focus, select:focus { outline:3px solid var(--yel); border-color:var(--navy); }
+  .opt { display:flex; gap:10px; flex-direction:column; }
+  .opt label { display:flex; gap:12px; align-items:center; background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 14px; font-size:20px; cursor:pointer; }
+  .opt input { width:24px; height:24px; accent-color:var(--navy); }
+  .opt label:has(input:checked) { border-color:var(--navy); background:#EEF3FC; }
+  #salaryRow { margin-top:10px; }
+  details { margin-bottom:14px; } summary { font-size:20px; color:var(--navy2); font-weight:600; cursor:pointer; padding:6px 2px; }
+  button { font:inherit; font-size:24px; font-weight:700; width:100%; padding:16px; border:0; border-radius:14px; background:var(--yel); color:var(--navy); cursor:pointer; }
+  #out { margin-top:20px; }
+  .res { border-radius:18px; padding:20px; background:var(--navy); color:#fff; }
+  .res .k { font-size:18px; color:#DCE6F7; }
+  .res .v { font-size:38px; font-weight:700; color:var(--yel); line-height:1.2; }
+  .res.lump { background:#FFF8DC; color:#1A2238; border:3px solid var(--yel); }
+  .res.lump .v { color:var(--navy); font-size:34px; }
+  .steps { background:var(--bg); border-radius:16px; padding:14px 18px; margin-top:14px; }
+  .steps div { padding:8px 0; border-bottom:1px solid var(--line); } .steps div:last-child { border:0; }
+  .steps b { color:var(--navy); }
+  .cmp { margin-top:14px; border-radius:16px; padding:16px 18px; background:#FDECEA; border-left:8px solid var(--red); }
+  .warn { margin-top:14px; border-radius:16px; padding:14px 18px; background:#FFF3C4; border-left:8px solid var(--yel); font-size:18px; }
+  footer { max-width:640px; margin:0 auto; padding:0 16px 40px; font-size:16px; color:var(--mute); }
+  footer b { color:var(--navy); }
+</style>
+</head>
+<body>
+<header>
+  <h1>คำนวณบำนาญชราภาพ (ประมาณการ)</h1>
+  <p>สำหรับผู้ประกันตนมาตรา 33 · สูตรปัจจุบัน (ค่าจ้างเฉลี่ย 60 เดือนสุดท้าย)</p>
+</header>
+<main>
+  <div class="q">
+    <label class="t">1. ส่งเงินสมทบมาแล้วกี่ปี กี่เดือน</label>
+    <div class="row">
+      <input id="yrs" type="number" inputmode="numeric" min="0" max="45" value="27" aria-label="จำนวนปี"> ปี
+      <input id="mos" type="number" inputmode="numeric" min="0" max="11" value="0" aria-label="จำนวนเดือน"> เดือน
+    </div>
+    <div class="hint">ดูจำนวนงวดที่แน่นอนได้ในแอป SSO+ (นับรวม ไม่ต้องติดต่อกัน)</div>
+  </div>
+
+  <div class="q">
+    <label class="t">2. ออกจากงาน (เดือนสุดท้ายที่ส่งเงินสมทบ)</label>
+    <div class="row">
+      <select id="endM" aria-label="เดือน"></select>
+      <span>พ.ศ.</span><input id="endY" type="number" inputmode="numeric" min="2556" max="2600" value="2569" aria-label="ปี พ.ศ.">
+    </div>
+  </div>
+
+  <div class="q">
+    <label class="t">3. เงินเดือนช่วง 5 ปีสุดท้าย</label>
+    <div class="opt">
+      <label><input type="radio" name="sal" value="over" checked> สูงกว่าเพดานตลอด (ไม่ต้องกรอกเงินเดือน)</label>
+      <label><input type="radio" name="sal" value="amt"> ต่ำกว่าเพดาน — กรอกเงินเดือน</label>
+    </div>
+    <div class="row" id="salaryRow" hidden>
+      <input id="salary" type="number" inputmode="numeric" min="1650" step="100" value="12000" style="width:170px" aria-label="เงินเดือน"> บาท/เดือน
+    </div>
+    <div class="hint">เพดาน: ถึงปี 2568 = 15,000 · ปี 2569–2571 = 17,500 · ปี 2572–2574 = 20,000 · ปี 2575 ขึ้นไป = 23,000</div>
+  </div>
+
+  <details>
+    <summary>ลองดู: ถ้าออกงานแล้วต่อ ม.39</summary>
+    <div class="q">
+      <label class="t">ส่ง ม.39 ต่ออีกกี่เดือน</label>
+      <div class="row"><input id="m39" type="number" inputmode="numeric" min="0" max="240" value="0"> เดือน</div>
+      <div class="hint">ม.39 ใช้ฐานค่าจ้าง 4,800 บาท (ส่งเดือนละ 432 บาท)</div>
+    </div>
+  </details>
+
+  <button id="go">คำนวณ</button>
+  <div id="out" aria-live="polite"></div>
+</main>
+<footer>
+  <p><b>ตัวเลขนี้เป็นประมาณการ</b> เพื่อทำความเข้าใจสูตรเท่านั้น ยอดจริงตามที่สำนักงานประกันสังคมคำนวณจากข้อมูลเงินสมทบของท่าน</p>
+  <p>ไม่เก็บข้อมูลใด ๆ — ตัวเลขที่กรอกคำนวณบนมือถือของท่านเท่านั้น ไม่ส่งออกไปที่ใด</p>
+  <p>ตรวจสอบยอดจริง: แอป <b>SSO+</b> · <b>www.sso.go.th</b> · สายด่วน <b>1506</b></p>
+  <p>ยังไม่รวมสูตร CARE ซึ่งยังไม่มีผลบังคับใช้ (ข้อมูล ณ 30 พ.ย. 2569)</p>
+</footer>
+<script>
+const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const M39_BASE = 4800, MIN_BASE = 1650;
+const ceilingFor = (yBE) => yBE <= 2568 ? 15000 : yBE <= 2571 ? 17500 : yBE <= 2574 ? 20000 : 23000;
+const rateFor = (m) => m < 180 ? 0 : 20 + 1.5 * Math.floor((m - 180) / 12);
+const f0 = (n) => n.toLocaleString('th-TH', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// months: งวด ม.33; endY/endM: เดือนสุดท้ายที่ส่ง ม.33 (endM 0–11); over: เงินเดือนเกินเพดาน; salary; m39: เดือนที่ส่ง ม.39 ต่อ
+function calc({ months, endY, endM, over, salary, m39 = 0 }) {
+  const total = months + m39;
+  const r = { months, m39, total, rate: rateFor(total) };
+  if (total < 12) { r.kind = 'own'; return r; }
+  if (total < 180) { r.kind = 'lump'; r.short = 180 - total; return r; }
+  // 60 เดือนสุดท้าย: m39 เดือนท้ายสุดเป็น ม.39 ก่อนหน้านั้นเป็น ม.33 ย้อนจาก endY/endM
+  const bases = [];
+  for (let i = 0; i < Math.min(m39, 60); i++) bases.push(M39_BASE);
+  let y = endY, m = endM;
+  while (bases.length < 60) {
+    const c = ceilingFor(y);
+    bases.push(over ? c : Math.min(Math.max(salary, MIN_BASE), c));
+    m--; if (m < 0) { m = 11; y--; }
+  }
+  const groups = {};
+  bases.forEach((b) => (groups[b] = (groups[b] || 0) + 1));
+  r.groups = Object.entries(groups).map(([b, n]) => [Number(b), n]).sort((a, b) => a[0] - b[0]);
+  r.avg = bases.reduce((a, b) => a + b, 0) / 60;
+  r.pension = Math.round(r.avg * r.rate) / 100;
+  r.kind = 'pension';
+  return r;
+}
+
+// คำเตือน: งวดชราภาพเริ่มนับปลายปี 2541 → งวดสูงสุดถึงเดือนที่ออกงาน (ประมาณ)
+const maxMonths = (endY, endM) => (endY - 2542) * 12 + endM + 2;
+
+const $ = (id) => document.getElementById(id);
+MONTHS.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t; $('endM').appendChild(o); });
+$('endM').value = 11;
+document.querySelectorAll('input[name=sal]').forEach((el) => el.addEventListener('change', () => { $('salaryRow').hidden = el.value !== 'amt' || !el.checked; }));
+
+function render() {
+  const months = Math.max(0, Math.floor(+$('yrs').value || 0)) * 12 + Math.max(0, Math.min(11, Math.floor(+$('mos').value || 0)));
+  const endY = Math.floor(+$('endY').value || 2569), endM = +$('endM').value;
+  const over = document.querySelector('input[name=sal]:checked').value === 'over';
+  const salary = +$('salary').value || 0, m39 = Math.max(0, Math.floor(+$('m39').value || 0));
+  const r = calc({ months, endY, endM, over, salary, m39 });
+  let h = '';
+  if (r.kind === 'own') {
+    h = `<div class="res lump"><div class="k">ส่ง ${r.total} งวด (ไม่ถึง 12)</div><div class="v">ได้บำเหน็จ</div><div>คืนเฉพาะเงินสมทบชราภาพส่วนของท่าน (เงินก้อน)</div></div>`;
+  } else if (r.kind === 'lump') {
+    h = `<div class="res lump"><div class="k">ส่ง ${r.total} งวด (12–179 งวด)</div><div class="v">ได้บำเหน็จ (เงินก้อน)</div>
+      <div>ส่วนของท่าน + ส่วนนายจ้าง + ผลประโยชน์ตอบแทน · ดูยอดจริงในแอป SSO+</div></div>
+      <div class="warn">ขาดอีก <b>${r.short}</b> งวด จึงจะครบ 180 งวดและได้บำนาญรายเดือน — ปรึกษาเจ้าหน้าที่ก่อนตัดสินใจ</div>`;
+  } else {
+    const extra = Math.floor((r.total - 180) / 12), left = (r.total - 180) % 12;
+    h = `<div class="res"><div class="k">บำนาญโดยประมาณ</div><div class="v">${f0(r.pension)} บาท/เดือน</div><div class="k">จ่ายรายเดือนตลอดชีวิต</div></div>
+      <div class="steps">
+        <div><b>1) อัตรา</b> · ${r.total} งวด → 20% + (1.5% × ${extra}) = <b>${r.rate}%</b>${left ? ` <span style="color:#5B6478">(เศษ ${left} งวด ยังไม่นับ)</span>` : ''}</div>
+        <div><b>2) ค่าจ้างเฉลี่ย 60 เดือน</b> · (${r.groups.map(([b, n]) => `${n} เดือน × ${f0(b)}`).join(' + ')}) ÷ 60 = <b>${f0(r.avg)}</b></div>
+        <div><b>3) บำนาญ</b> · ${r.rate}% × ${f0(r.avg)} = <b>${f0(r.pension)} บาท</b></div>
+      </div>`;
+    if (m39 > 0) {
+      const b = calc({ months, endY, endM, over, salary, m39: 0 });
+      h += b.kind === 'pension'
+        ? `<div class="cmp">ถ้า<b>ไม่</b>ต่อ ม.39: บำนาญ <b>${f0(b.pension)}</b> บาท/เดือน<br>ต่อ ม.39 ${m39} เดือน: <b>${f0(r.pension)}</b> บาท/เดือน (${r.pension >= b.pension ? 'เพิ่มขึ้น' : 'ลดลง'} ${f0(Math.abs(r.pension - b.pension))} บาท)</div>`
+        : `<div class="cmp">ถ้า<b>ไม่</b>ต่อ ม.39: ได้บำเหน็จ (เงินก้อน) เพราะยังไม่ครบ 180 งวด — ควรเทียบกับยอดบำเหน็จในแอป SSO+ ก่อนตัดสินใจ</div>`;
+    }
+  }
+  if (months > maxMonths(endY, endM)) h += `<div class="warn">เงินสมทบกรณีชราภาพเริ่มเก็บปลายปี 2541 จำนวนงวดที่กรอกอาจมากเกินจริง โปรดตรวจสอบในแอป SSO+</div>`;
+  $('out').innerHTML = h;
+}
+$('go').addEventListener('click', render);
+window.__calc = calc;
+</script>
+</body>
+</html>
