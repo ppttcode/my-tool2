@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณบำนาญจากยอดเงินสมทบรายปี (ประมาณการ) · ผู้ประกันตน ม.33</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+  :root { --navy:#0B2A5B; --navy2:#1D4E9E; --yel:#F5C518; --bg:#F2F5FA; --line:#D6DCE7; --mute:#5B6478; --red:#C0392B; --green:#1E7B4F; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; font-family:'Sarabun','Loma','Leelawadee UI','Noto Sans Thai',sans-serif; color:#1A2238; background:#fff; font-size:20px; line-height:1.55; }
+  header { background:var(--navy); color:#fff; padding:22px 20px 18px; border-top:8px solid var(--yel); }
+  header h1 { margin:0; font-size:28px; line-height:1.3; }
+  header p { margin:6px 0 0; color:#DCE6F7; font-size:18px; }
+  main { max-width:640px; margin:0 auto; padding:18px 16px 40px; }
+  .q { background:var(--bg); border-radius:16px; padding:16px 18px; margin-bottom:14px; }
+  .q label.t, .q .t { display:block; font-weight:700; color:var(--navy); font-size:22px; margin-bottom:8px; }
+  .q .hint { font-size:16px; color:var(--mute); margin-top:6px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=number], select { font:inherit; font-size:24px; padding:10px 12px; border:2px solid var(--line); border-radius:12px; width:120px; background:#fff; }
+  select { width:auto; min-width:120px; }
+  input:focus, select:focus { outline:3px solid var(--yel); border-color:var(--navy); }
+  .yr { display:grid; grid-template-columns:72px 1fr 92px; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .yr:last-of-type { border-bottom:0; }
+  .yr b { color:var(--navy); font-size:22px; }
+  .yr input.c { width:100%; }
+  .yr input.n { width:100%; font-size:20px; padding:10px 8px; }
+  .yr .cap { grid-column:2 / 4; font-size:15px; color:var(--mute); margin-top:-4px; }
+  .yh { display:grid; grid-template-columns:72px 1fr 92px; gap:8px; font-size:15px; color:var(--mute); }
+  .chk { display:flex; gap:12px; align-items:flex-start; background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 14px; font-size:18px; cursor:pointer; margin-top:10px; }
+  .chk input { width:24px; height:24px; accent-color:var(--navy); flex:none; margin-top:3px; }
+  .chk:has(input:checked) { border-color:var(--navy); background:#EEF3FC; }
+  .step { font:inherit; font-size:26px; font-weight:700; width:48px; height:48px; border:2px solid var(--navy2); border-radius:12px; background:#fff; color:var(--navy2); cursor:pointer; }
+  .ghost { font:inherit; font-size:18px; font-weight:600; width:auto; padding:8px 14px; border:2px solid var(--navy2); border-radius:12px; background:#fff; color:var(--navy2); cursor:pointer; margin-top:10px; }
+  button#go { font:inherit; font-size:24px; font-weight:700; width:100%; padding:16px; border:0; border-radius:14px; background:var(--yel); color:var(--navy); cursor:pointer; }
+  #out { margin-top:20px; }
+  .res { border-radius:18px; padding:20px; background:var(--navy); color:#fff; }
+  .res .k { font-size:18px; color:#DCE6F7; }
+  .res .v { font-size:38px; font-weight:700; color:var(--yel); line-height:1.2; }
+  .res.lump { background:#FFF8DC; color:#1A2238; border:3px solid var(--yel); }
+  .res.lump .v { color:var(--navy); font-size:34px; }
+  .steps { background:var(--bg); border-radius:16px; padding:14px 18px; margin-top:14px; }
+  .steps > div { padding:8px 0; border-bottom:1px solid var(--line); } .steps > div:last-child { border:0; }
+  .steps b { color:var(--navy); }
+  table.w { width:100%; border-collapse:collapse; font-size:17px; margin-top:6px; background:#fff; border-radius:10px; overflow:hidden; }
+  table.w th { background:var(--navy); color:#fff; font-weight:600; padding:6px 8px; text-align:right; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; }
+  table.w td.flag { color:var(--red); }
+  .warn { margin-top:14px; border-radius:16px; padding:14px 18px; background:#FFF3C4; border-left:8px solid var(--yel); font-size:18px; }
+  .err { margin-top:14px; border-radius:16px; padding:14px 18px; background:#FDECEA; border-left:8px solid var(--red); font-size:18px; }
+  footer { max-width:640px; margin:0 auto; padding:0 16px 40px; font-size:16px; color:var(--mute); }
+  footer b { color:var(--navy); }
+</style>
+</head>
+<body>
+<header>
+  <h1>คำนวณบำนาญจากยอดเงินสมทบรายปี</h1>
+  <p>สำหรับผู้ประกันตนมาตรา 33 ที่ไม่ทราบเงินเดือนแต่ละเดือน · ใช้ยอดเงินสมทบส่วนของท่าน (5%) ปีละ 1 ยอด</p>
+</header>
+<main>
+  <div class="q">
+    <label class="t" for="cnt">1. ส่งเงินสมทบมาแล้วทั้งหมดกี่งวด</label>
+    <div class="row">
+      <input id="cnt" type="number" inputmode="numeric" min="0" max="600" value="324" style="width:150px" aria-label="จำนวนงวดทั้งหมด"> งวด
+      <span id="cntYm" style="font-size:17px;color:var(--mute)"></span>
+    </div>
+    <div class="hint">1 งวด = 1 เดือน · ดูจำนวนงวดที่แน่นอนได้ในแอป SSO+ (นับรวม ไม่ต้องติดต่อกัน)</div>
+  </div>
+
+  <div class="q">
+    <label class="t">2. ปีสุดท้ายที่ส่งเงินสมทบ ม.33</label>
+    <div class="row"><span>พ.ศ.</span>
+      <button type="button" class="step" id="yMinus" aria-label="ลดปี">−</button>
+      <input id="endY" type="number" inputmode="numeric" min="2565" max="2600" value="2569" style="width:120px;text-align:center" aria-label="ปีสุดท้ายที่ส่ง">
+      <button type="button" class="step" id="yPlus" aria-label="เพิ่มปี">+</button></div>
+    <div class="hint">ปีปัจจุบันหรือปีในอนาคตก็ได้ · ตารางด้านล่างจะเลื่อนปีให้อัตโนมัติ</div>
+  </div>
+
+  <div class="q">
+    <div class="t">3. ยอดเงินสมทบส่วนของท่าน แต่ละปี</div>
+    <div class="yh"><span>ปี</span><span>ยอดทั้งปี (บาท)</span><span>ส่งกี่เดือน</span></div>
+    <div id="years"></div>
+    <div class="row"><button type="button" class="ghost" id="addY">+ เพิ่มปีก่อนหน้า</button><button type="button" class="ghost" id="delY">− ลบปีแรก</button></div>
+    <div class="hint" id="yNote"></div>
+    <button type="button" class="ghost" id="fillMax">เงินเดือนเกินเพดานตลอด · กรอกยอดสูงสุดให้</button>
+    <label class="chk" id="floodBox"><input type="checkbox" id="flood"> <span>นายจ้างอยู่ในพื้นที่ที่ได้ลดเงินสมทบเหลือ 3% ช่วงน้ำท่วม (งวด ต.ค. 2567 – มี.ค. 2568)</span></label>
+    <div class="hint">ดูยอดเงินสมทบรายปีได้จากแอป SSO+ / www.sso.go.th หรือหนังสือรับรองการหักภาษี (50 ทวิ) ช่อง "เงินสมทบกองทุนประกันสังคม" · กรอกเฉพาะส่วนของท่าน ไม่รวมส่วนนายจ้าง</div>
+  </div>
+
+  <button id="go">คำนวณ</button>
+  <div id="out" aria-live="polite"></div>
+</main>
+<footer>
+  <p><b>หลักคิด:</b> เงินสมทบ = ค่าจ้าง × อัตราเงินสมทบของเดือนนั้น จึงคิดย้อนกลับได้ว่า ค่าจ้าง = เงินสมทบ ÷ อัตรา · บางเดือนรัฐลดอัตราเงินสมทบ แต่ค่าจ้างที่ใช้คิดบำนาญยังเป็นค่าจ้างเต็ม แอปนี้จึงหารด้วยอัตราที่ใช้จริงของแต่ละเดือน</p>
+  <p>อัตราที่ใช้: ปี 2565 งวด พ.ค.–ก.ค. 1% · ต.ค.–ธ.ค. 3% · เดือนอื่นและปีอื่น 5% (ปีในอนาคตถือว่า 5%) · เพดานค่าจ้าง ถึงปี 2568 = 15,000 · ปี 2569–2571 = 17,500 · ปี 2572–2574 = 20,000 · ปี 2575 ขึ้นไป = 23,000</p>
+  <p><b>ตัวเลขนี้เป็นประมาณการ</b> เพื่อทำความเข้าใจสูตรเท่านั้น ยอดจริงตามที่สำนักงานประกันสังคมคำนวณจากข้อมูลเงินสมทบของท่าน</p>
+  <p>ไม่เก็บข้อมูลใด ๆ — ตัวเลขที่กรอกคำนวณบนมือถือของท่านเท่านั้น ไม่ส่งออกไปที่ใด</p>
+  <p>ตรวจสอบยอดจริง: แอป <b>SSO+</b> · <b>www.sso.go.th</b> · สายด่วน <b>1506</b> · ยังไม่รวมสูตร CARE ซึ่งยังไม่มีผลบังคับใช้ (ข้อมูล ณ 30 พ.ย. 2569)</p>
+</footer>
+<script>
+const MIN_BASE = 1650;
+const ceilingFor = (yBE) => yBE <= 2568 ? 15000 : yBE <= 2571 ? 17500 : yBE <= 2574 ? 20000 : 23000;
+const rateFor = (m) => m < 180 ? 0 : 20 + 1.5 * Math.floor((m - 180) / 12);
+const f0 = (n) => n.toLocaleString('th-TH', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const f2 = (n) => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// อัตราเงินสมทบฝ่ายผู้ประกันตน ม.33 (%) ของเดือน m (0 = ม.ค.)
+function empRate(y, m, flood) {
+  if (y === 2565 && m >= 4 && m <= 6) return 1;   // พ.ค.–ก.ค. 2565
+  if (y === 2565 && m >= 9) return 3;             // ต.ค.–ธ.ค. 2565
+  if (flood && ((y === 2567 && m >= 9) || (y === 2568 && m <= 2))) return 3; // น้ำท่วม ต.ค. 67 – มี.ค. 68
+  return 5;
+}
+// เดือนที่ส่งในปีนั้น: ปีสุดท้าย = n เดือนแรกของปี · ปีอื่น = n เดือนท้ายของปี
+const monthsOf = (y, n, endY) => Array.from({ length: n }, (_, i) => (y === endY ? i : 12 - n + i));
+const rateSum = (y, n, endY, flood) => monthsOf(y, n, endY).reduce((a, m) => a + empRate(y, m, flood) / 100, 0);
+
+// rows: [{y, c (ยอดทั้งปี), n (เดือน)}]
+function calc({ months, endY, rows, flood }) {
+  const r = { months, rate: rateFor(months), rows: [], warn: [] };
+  let wsum = 0, nsum = 0;
+  // ใช้เฉพาะ 60 เดือนล่าสุด: นับจากปีล่าสุดย้อนขึ้นไป
+  let left60 = 60;
+  const use = {};
+  [...rows].sort((a, b) => b.y - a.y).forEach((x) => { const k = (x.n && x.c) ? Math.min(x.n, left60) : 0; use[x.y] = k; left60 -= k; });
+  for (const { y, c, n } of [...rows].sort((a, b) => a.y - b.y)) {
+    if (!n || !c) { r.rows.push({ y, c, n, skip: true }); continue; }
+    if (!use[y]) { r.rows.push({ y, c, n, skip: true, out: true }); continue; }
+    const rs = rateSum(y, n, endY, flood), ceil = ceilingFor(y);
+    let w = Math.round((c / rs) * 100) / 100, flag = '';
+    if (w > ceil + 0.5) { flag = 'over'; w = ceil; }
+    else if (w < MIN_BASE - 0.5) { flag = 'under'; }
+    const avgPct = (rs / n) * 100;
+    r.rows.push({ y, c, n, rs, w, avgPct, flag, ceil, u: use[y] });
+    wsum += w * use[y]; nsum += use[y];
+  }
+  r.nsum = nsum;
+  r.avg = nsum ? Math.round((wsum / nsum) * 100) / 100 : 0;
+  if (months < 12) r.kind = 'own';
+  else if (months < 180) { r.kind = 'lump'; r.short = 180 - months; }
+  else { r.kind = 'pension'; r.pension = Math.round(r.avg * r.rate) / 100; }
+  return r;
+}
+
+const $ = (id) => document.getElementById(id);
+const MIN_Y = 2565, MAX_ROWS = 8;
+let startY = 2565;
+const clampY = (v) => Math.max(MIN_Y, Math.min(2600, Math.floor(+v || 2569)));
+const yearsOf = (endY) => Array.from({ length: endY - startY + 1 }, (_, i) => startY + i);
+let wantRows = 5;   // จำนวนปีที่ต้องการ (เปลี่ยนด้วยปุ่มเพิ่ม/ลบปี)
+function setEnd(v) {
+  const endY = clampY(v);
+  $('endY').value = endY;
+  startY = Math.max(MIN_Y, endY - wantRows + 1);
+  drawYears();
+}
+function drawYears() {
+  const endY = clampY($('endY').value), keep = {};
+  document.querySelectorAll('.yr').forEach((el) => (keep[el.dataset.y] = [el.querySelector('.c').value, el.querySelector('.n').value]));
+  $('years').innerHTML = yearsOf(endY).map((y) => {
+    const [c, n] = keep[y] || ['', '12'];
+    return `<div class="yr" data-y="${y}"><b>${y}</b>
+      <input class="c" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="${c}" aria-label="ยอดเงินสมทบปี ${y}">
+      <input class="n" type="number" inputmode="numeric" min="0" max="12" value="${n}" aria-label="จำนวนเดือนที่ส่งปี ${y}">
+      <div class="cap"></div></div>`;
+  }).join('');
+  document.querySelectorAll('.yr .n').forEach((el) => el.addEventListener('input', caps));
+  $('floodBox').hidden = !yearsOf(endY).some((y) => y === 2567 || y === 2568);
+  $('addY').disabled = startY <= MIN_Y || endY - startY + 1 >= MAX_ROWS;
+  $('delY').disabled = startY >= endY;
+  $('yNote').textContent = startY <= MIN_Y && endY - 4 < MIN_Y
+    ? 'ปีก่อน 2565 มีการลดเงินสมทบหลายรอบ แอปนี้จึงเริ่มที่ปี 2565 · ถ้าไม่ครบ 60 เดือน จะเฉลี่ยจากเดือนที่กรอก' : '';
+  caps();
+}
+function maxFor(y, n) { return Math.round(ceilingFor(y) * rateSum(y, n, clampY($('endY').value), $('flood').checked && !$('floodBox').hidden) * 100) / 100; }
+function caps() {
+  document.querySelectorAll('.yr').forEach((el) => {
+    const y = +el.dataset.y, n = Math.max(0, Math.min(12, Math.floor(+el.querySelector('.n').value || 0)));
+    el.querySelector('.cap').textContent = n ? `ยอดสูงสุดที่เป็นไปได้ (เงินเดือนเกินเพดาน) ${f0(maxFor(y, n))} บาท` : 'ปีนี้ไม่ได้ส่ง';
+  });
+}
+$('endY').addEventListener('change', () => setEnd($('endY').value));
+$('yMinus').addEventListener('click', () => setEnd(clampY($('endY').value) - 1));
+$('yPlus').addEventListener('click', () => setEnd(clampY($('endY').value) + 1));
+$('addY').addEventListener('click', () => { startY = Math.max(MIN_Y, startY - 1); wantRows = clampY($('endY').value) - startY + 1; drawYears(); });
+$('delY').addEventListener('click', () => { startY = Math.min(clampY($('endY').value), startY + 1); wantRows = clampY($('endY').value) - startY + 1; drawYears(); });
+$('flood').addEventListener('change', caps);
+$('fillMax').addEventListener('click', () => {
+  document.querySelectorAll('.yr').forEach((el) => {
+    const n = Math.max(0, Math.min(12, Math.floor(+el.querySelector('.n').value || 0)));
+    el.querySelector('.c').value = n ? maxFor(+el.dataset.y, n) : '';
+  });
+});
+setEnd(2569);
+function showYm() {
+  const m = Math.max(0, Math.floor(+$('cnt').value || 0)), y = Math.floor(m / 12), r = m % 12;
+  $('cntYm').textContent = m ? `= ${y ? y + ' ปี' : ''}${y && r ? ' ' : ''}${r ? r + ' เดือน' : ''}` : '';
+}
+$('cnt').addEventListener('input', showYm); showYm();
+
+function render() {
+  const months = Math.max(0, Math.floor(+$('cnt').value || 0));
+  const endY = clampY($('endY').value), flood = $('flood').checked && !$('floodBox').hidden;
+  const rows = [...document.querySelectorAll('.yr')].map((el) => ({
+    y: +el.dataset.y, c: Math.max(0, +el.querySelector('.c').value || 0),
+    n: Math.max(0, Math.min(12, Math.floor(+el.querySelector('.n').value || 0))),
+  }));
+  const r = calc({ months, endY, rows, flood });
+  if (!r.nsum) { $('out').innerHTML = `<div class="err">กรอกยอดเงินสมทบอย่างน้อย 1 ปี</div>`; return; }
+  let h = '';
+  const table = `<table class="w"><tr><th>ปี</th><th>เงินสมทบ</th><th>เดือน</th><th>อัตรา</th><th>ค่าจ้าง/เดือน</th></tr>${r.rows.map((x) => x.skip
+      ? `<tr><td>${x.y}</td><td>${x.c ? f0(x.c) : '—'}</td><td>${x.n || 0}</td><td>—</td><td>${x.out ? 'เกิน 60 เดือน' : 'ไม่นับ'}</td></tr>`
+      : `<tr><td>${x.y}</td><td>${f0(x.c)}</td><td>${x.u < x.n ? x.u + '/' + x.n : x.n}</td><td>${(Math.round(x.avgPct * 100) / 100).toLocaleString('th-TH')}%</td><td class="${x.flag ? 'flag' : ''}">${f2(x.w)}${x.flag === 'over' ? ' *' : x.flag === 'under' ? ' !' : ''}</td></tr>`).join('')}</table>`;
+  const avgLine = `<div><b>ค่าจ้างเฉลี่ย ${r.nsum} เดือน</b> · (${r.rows.filter((x) => !x.skip).map((x) => `${x.u} × ${f2(x.w)}`).join(' + ')}) ÷ ${r.nsum} = <b>${f2(r.avg)}</b></div>`;
+  if (r.kind === 'own') {
+    h = `<div class="res lump"><div class="k">ส่ง ${months} งวด (ไม่ถึง 12)</div><div class="v">ได้บำเหน็จ</div><div>คืนเฉพาะเงินสมทบชราภาพส่วนของท่าน (เงินก้อน)</div></div>`;
+  } else if (r.kind === 'lump') {
+    h = `<div class="res lump"><div class="k">ส่ง ${months} งวด (12–179 งวด)</div><div class="v">ได้บำเหน็จ (เงินก้อน)</div>
+      <div>ส่วนของท่าน + ส่วนนายจ้าง + ผลประโยชน์ตอบแทน · ดูยอดจริงในแอป SSO+</div></div>
+      <div class="warn">ขาดอีก <b>${r.short}</b> งวด จึงจะครบ 180 งวดและได้บำนาญรายเดือน — ปรึกษาเจ้าหน้าที่ก่อนตัดสินใจ</div>
+      <div class="steps"><div><b>ค่าจ้างที่คิดย้อนจากเงินสมทบ</b>${table}</div>${avgLine}</div>`;
+  } else {
+    const extra = Math.floor((months - 180) / 12), left = (months - 180) % 12;
+    h = `<div class="res"><div class="k">บำนาญโดยประมาณ</div><div class="v">${f0(r.pension)} บาท/เดือน</div><div class="k">จ่ายรายเดือนตลอดชีวิต</div></div>
+      <div class="steps">
+        <div><b>1) คิดค่าจ้างย้อนจากเงินสมทบ</b> · ค่าจ้าง/เดือน = เงินสมทบทั้งปี ÷ (อัตรา × จำนวนเดือน)${table}</div>
+        ${avgLine.replace('<b>ค่าจ้าง', '<b>2) ค่าจ้าง')}
+        <div><b>3) อัตรา</b> · ${months} งวด → 20% + (1.5% × ${extra}) = <b>${r.rate}%</b>${left ? ` <span style="color:#5B6478">(เศษ ${left} งวด ยังไม่นับ)</span>` : ''}</div>
+        <div><b>4) บำนาญ</b> · ${r.rate}% × ${f2(r.avg)} = <b>${f0(r.pension)} บาท</b></div>
+      </div>`;
+  }
+  if (r.rows.some((x) => x.flag === 'over')) h += `<div class="warn">* ยอดที่กรอกสูงกว่าที่เป็นไปได้ตามเพดานค่าจ้าง จึงใช้ค่าจ้างเท่าเพดานแทน — ตรวจสอบว่าไม่ได้รวมส่วนนายจ้าง หรือจำนวนเดือนถูกต้อง</div>`;
+  if (r.rows.some((x) => x.flag === 'under')) h += `<div class="warn">! ค่าจ้างที่คิดได้ต่ำกว่า 1,650 บาท/เดือน ซึ่งต่ำกว่าฐานขั้นต่ำ — ตรวจสอบยอดหรือจำนวนเดือน</div>`;
+  if (r.nsum < 60) h += `<div class="warn">กรอกไว้ ${r.nsum} เดือน (ไม่ครบ 60) · สำนักงานประกันสังคมจะนับย้อนไปเดือนก่อนหน้าจนครบ 60 เดือน ตัวเลขนี้จึงเฉลี่ยเฉพาะเดือนที่กรอก</div>`;
+  $('out').innerHTML = h;
+}
+$('go').addEventListener('click', render);
+window.__calc = calc;
+</script>
+</body>
+</html>
